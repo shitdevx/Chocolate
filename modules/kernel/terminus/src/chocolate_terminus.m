@@ -1,5 +1,6 @@
 #import "chocolate_terminus.h"
 
+#import <string.h>
 #import <sys/utsname.h>
 #import <sys/sysctl.h>
 
@@ -34,13 +35,25 @@ NSArray<NSString *> *ChocolateTerminusSupportedTargets(void)
 BOOL ChocolateTerminusIsSupportedTarget(void)
 {
     struct utsname systemInfo;
-    uname(&systemInfo);
+    memset(&systemInfo, 0, sizeof(systemInfo));
+    if (uname(&systemInfo) != 0) {
+        return NO;
+    }
     NSString *device = [NSString stringWithUTF8String:systemInfo.machine];
+    if (device == nil) {
+        return NO;
+    }
 
     char buildC[64];
+    memset(buildC, 0, sizeof(buildC));
     size_t buildLen = sizeof(buildC) - 1;
-    sysctlbyname("kern.osversion", buildC, &buildLen, NULL, 0);
+    if (sysctlbyname("kern.osversion", buildC, &buildLen, NULL, 0) != 0) {
+        return NO;
+    }
     NSString *build = [NSString stringWithUTF8String:buildC];
+    if (build == nil) {
+        return NO;
+    }
 
     NSArray *builds = ChocolateTerminusTargetMatrix()[device];
     return builds != nil && [builds containsObject:build];
@@ -50,13 +63,19 @@ ChocolateTerminusStatus chocolate_terminus_init(krw_log_block_t _Nullable logger
 {
     if (!ChocolateTerminusIsSupportedTarget()) {
         struct utsname systemInfo;
-        uname(&systemInfo);
+        memset(&systemInfo, 0, sizeof(systemInfo));
+        if (uname(&systemInfo) != 0) {
+            return ChocolateTerminusNotSupportedDevice;
+        }
+
         char buildC[64];
+        memset(buildC, 0, sizeof(buildC));
         size_t buildLen = sizeof(buildC) - 1;
         sysctlbyname("kern.osversion", buildC, &buildLen, NULL, 0);
 
+        NSString *device = [NSString stringWithUTF8String:systemInfo.machine];
         // Distinguish device vs build for a clearer fail-closed reason.
-        NSArray *builds = ChocolateTerminusTargetMatrix()[[NSString stringWithUTF8String:systemInfo.machine]];
+        NSArray *builds = (device != nil) ? ChocolateTerminusTargetMatrix()[device] : nil;
         if (builds == nil) {
             return ChocolateTerminusNotSupportedDevice;
         }

@@ -49,3 +49,15 @@ jobs:
           submodules: recursive
       - name: Verify submodules
         run: git submodule status --recursive
+
+  terminus-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Run Terminus static audit
+        run: python3 research/terminus/tests/audit_static.py

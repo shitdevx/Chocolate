@@ -76,6 +76,47 @@ Source: `opa334/Dopamine` (fork base).
 - Bootstrap download and package installation paths are inherited from Dopamine
   and target older iOS. Compatibility with iOS 27 package sets is unverified.
 
+## Status categories (source availability vs. compilation vs. compatibility vs. hardware verification)
+
+The following distinctions are made deliberately; they must not be conflated
+in issues, PRs or release notes.
+
+1. **Source availability** — upstream source is present in the repository.
+   - Terminus: `research/terminus` submodule and a full mirror under
+     `modules/kernel/terminus/` (sources, third_party, resources,
+     device_profiles, xcodeproj). Status: available.
+   - momentarius: `Application/Dopamine/Exploits/momentarius/` (vendored),
+     `research/momentarius` submodule, and a full mirror under
+     `modules/kernel/momentarius/`. Status: available.
+   - Chocolate adapter modules: `modules/kernel/terminus/`,
+     `modules/kernel/momentarius/`. Status: available (adapter + vendored
+     upstream source).
+
+2. **Compilation / build integration** — whether the component is actually
+   compiled into a Chocolate artifact.
+   - momentarius: compiled as the `momentarius.framework` target in
+     `Application/Dopamine.xcodeproj` and embedded in the app. Status:
+     integrated.
+   - Terminus: NOT present in `Application/Dopamine.xcodeproj`; the
+     `research/terminus` submodule and `modules/kernel/terminus/` are not
+     compiled into any Chocolate target. Status: NOT integrated (source
+     available only).
+   - Chocolate adapter modules (`modules/`): NOT included in any Makefile or
+     Xcode target; they are adapter scaffolding + vendored source. Status:
+     NOT compiled.
+
+3. **Compatibility claims** — whether the code is expected to work on a given
+   iOS/device combination based on source and profiles.
+   - Terminus profiles exist for the A13 pairs listed in section 1; the
+     24C65 profile is marked `candidate` / `templates_validated: false` in
+     upstream and is intentionally excluded from Chocolate's matrix.
+   - momentarius compatibility with iOS 27 kernel layouts is UNVERIFIED.
+
+4. **Hardware verification** — whether Chocolate has validated the component on
+   physical hardware.
+   - None. All hardware validation referenced is upstream's, not Chocolate's.
+   - Chocolate has performed no end-to-end jailbreak on iOS 27.
+
 ## Known gaps (honest)
 
 1. No end-to-end jailbreak demonstrated on iOS 27.
