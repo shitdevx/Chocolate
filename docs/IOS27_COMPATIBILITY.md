@@ -1,0 +1,91 @@
+# iOS 27 Compatibility Assessment (A13)
+
+**Scope:** A13 devices, iOS 27.0 – 27.2.1.
+**Date of assessment:** 2026-12-27.
+**Status:** Research assessment only. No end-to-end jailbreak has been validated
+on iOS 27 by the Chocolate project.
+
+## Summary
+
+- A **kernel read/write primitive** for iOS 27.0–27.2.1 on specific A13
+  device/build pairs is available via the Terminus approach (ANE plane-ID
+  parser bug). This is the only component in scope that directly targets iOS 27.
+- The **Dopamine-derived base framework** currently supports iOS up to 26.0.1
+  on A12/A13. It has **not** been ported to or validated on iOS 27.
+- The **momentarius PPL bypass** targets A12/A13 but its compatibility with
+  iOS 27 kernel layouts is **unverified**.
+- A full rootless semi-untethered jailbreak on iOS 27 is **not** established
+  by this repository at this time.
+
+## Component-by-component
+
+### 1. Kernel primitive — Terminus (ANE)
+
+Source: `Revealer-team/Terminus` (vendored under `research/terminus`).
+
+- Mechanism: Apple Neural Engine HWX parser trusted an attacker-controlled
+  plane ID (property `0x581`), allowing out-of-bounds 32-bit reads/writes in
+  temporary tables. Combined with a normal kernel copyout path to expose r/w.
+- Affected: iOS 27.0 – 27.2.1. Fixed in iOS 27.3 beta 1 (`24C5037i`) by
+  rejecting plane IDs above 3.
+- A13 device/build pairs with runtime-validated or profiled support per
+  upstream Terminus:
+  - `iPhone12,1` (iPhone 11) — `24B156` (iOS 27.2.1) — profile present
+  - `iPhone12,3` (iPhone 11 Pro) — `24B156` (iOS 27.2.1) — profile present
+  - `iPhone12,8` (iPhone SE 2nd gen) — `24A446` (iOS 27.0.1) and `24B156`
+    (iOS 27.2.1) — profile present
+- Caveats:
+  - Support is tied to **exact device + build**, not iOS version alone.
+  - Kernel addresses, ANE geometry, scratch/copyout layout differ between
+    devices and builds; profiles are not portable.
+  - Some targets require a compiler-created ANE carrier clone; model
+    admission varies.
+  - Chocolate has **not** re-validated these on hardware. Upstream reports
+    five physical-device runs totalling 50,000 reads and 2,500
+    write-and-restore cycles without operation/cleanup failure, but states these
+    do not measure long-term reliability.
+
+### 2. PPL bypass — momentarius
+
+Source: `staturnzz/momentarius` (vendored in
+`Application/Dopamine/Exploits/momentarius`).
+
+- Targets A12/A13 via IOMobileFramebuffer/gfx path.
+- Originally developed against earlier iOS; **compatibility with iOS 27 kernel
+  layouts is unverified** by Chocolate. The A13 code path exists but offsets
+  and kernel structures may have changed in iOS 27.
+- No verification performed.
+
+### 3. Base framework — Dopamine
+
+Source: `opa334/Dopamine` (fork base).
+
+- Supports iOS 15.0–17.3.1 (arm64e), 15.0–18.7.1, 26.0–26.0.1 (A12/A13).
+- **Does not support iOS 27.** Porting requires: new kernel primitive
+  integration (Terminus), updated offsets, bootstrap compatibility, and
+  re-validation of all hooks.
+
+### 4. KASLR slide recovery — Terminus
+
+- Recovers slide from freed kernel-stack pages via a truncated LZFSE stream.
+- Fixed in iOS 27.3; supported 27.0–27.2.1 builds remain in range.
+- A fixed build fails closed after the trigger stops returning pages.
+
+### 5. Bootstrap / packages
+
+- Bootstrap download and package installation paths are inherited from Dopamine
+  and target older iOS. Compatibility with iOS 27 package sets is unverified.
+
+## Known gaps (honest)
+
+1. No end-to-end jailbreak demonstrated on iOS 27.
+2. Terminus primitive is not yet wired into Chocolate's app target.
+3. PPL bypass offsets for iOS 27 not derived.
+4. Bootstrap/package compatibility not assessed.
+5. All hardware validation is upstream's, not Chocolate's.
+
+## Non-goals / safety
+
+Chocolate is a research project. It does not provide instructions for attacking
+devices the user does not own, and all testing should be performed on
+researcher-owned hardware in a controlled environment.
