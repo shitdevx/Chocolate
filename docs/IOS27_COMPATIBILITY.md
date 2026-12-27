@@ -34,6 +34,24 @@ Source: `Revealer-team/Terminus` (vendored under `research/terminus`).
   - `iPhone12,3` (iPhone 11 Pro) — `24B156` (iOS 27.2.1) — profile present
   - `iPhone12,8` (iPhone SE 2nd gen) — `24A446` (iOS 27.0.1) and `24B156`
     (iOS 27.2.1) — profile present
+
+### Candidate builds (addresses derived, evidence pending)
+
+The following builds have had their kernel addresses derived via
+`target_profile.py` from the corresponding restore IPSW kernelcache.  Their
+addresses are byte-identical to their sibling build, but the full evidence
+fields (ANE plane geometry, scratch span, parser offsets) have NOT been derived,
+`.hwx` templates have NOT been validated, and NO hardware validation has been
+performed.  They are listed in `ChocolateTerminusTargetMatrix()` as candidates
+only; `krw_init()` may fail at runtime on these builds.
+
+| Device | Build | iOS | Sibling (verified) | Addresses match | Status |
+| --- | --- | --- | --- | --- | --- |
+| iPhone12,1 | 24A437 | 27.0 | 24A446 | Yes | candidate |
+| iPhone12,1 | 24B119 | 27.2 | 24B156 | Yes | candidate |
+
+Candidate profile files: `research/terminus/device_profiles/iphone12,1-24a437.json`,
+`research/terminus/device_profiles/iphone12,1-24b119.json`.
 - Caveats:
   - Support is tied to **exact device + build**, not iOS version alone.
   - Kernel addresses, ANE geometry, scratch/copyout layout differ between

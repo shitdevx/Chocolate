@@ -13,7 +13,13 @@ static NSDictionary<NSString *, NSArray<NSString *> *> *ChocolateTerminusTargetM
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         matrix = @{
-            @"iPhone12,1": @[@"24B156"],
+            // Candidate builds: addresses derived via target_profile.py.
+            // 24A437 (iOS 27.0) and 24B119 (iOS 27.2): kernel layout matches
+            // 24A446 and 24B156 respectively (byte-identical addresses), but full
+            // evidence fields and template validation are NOT yet derived.
+            // These are included as candidate profiles only; hardware validation
+            // has NOT been performed. krw_init() may fail at runtime.
+            @"iPhone12,1": @[@"24A437", @"24B119", @"24B156"],
             @"iPhone12,3": @[@"24B156"],
             @"iPhone12,8": @[@"24A446", @"24B156"],
         };
