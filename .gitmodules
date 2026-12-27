@@ -16,3 +16,6 @@
 [submodule "research/terminus"]
 	path = research/terminus
 	url = https://github.com/Revealer-team/Terminus.git
+[submodule "research/momentarius"]
+	path = research/momentarius
+	url = https://github.com/staturnzz/momentarius.git

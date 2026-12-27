@@ -79,8 +79,8 @@ Source: `opa334/Dopamine` (fork base).
 ## Known gaps (honest)
 
 1. No end-to-end jailbreak demonstrated on iOS 27.
-2. Terminus primitive is not yet wired into Chocolate's app target.
-3. PPL bypass offsets for iOS 27 not derived.
+2. Terminus adapter is implemented under `modules/kernel/terminus/` but is not yet wired into Chocolate's app target.
+3. PPL bypass offsets for iOS 27 not derived (momentarius adapter exists under `modules/kernel/momentarius/`).
 4. Bootstrap/package compatibility not assessed.
 5. All hardware validation is upstream's, not Chocolate's.
 

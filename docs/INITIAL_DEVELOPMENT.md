@@ -16,19 +16,19 @@
 - Study `krw_*` API and device profiles.
 - Create Chocolate adapter in `modules/kernel/terminus/` that selects the
   correct profile for the running device/build and fails closed on unknown
-  combinations.
+  combinations. **Done (research adapter).**
 - Add a research-only probe app target (not in release build) to validate
   reads/writes on owned hardware.
 
 ## Phase 2 — PPL bypass port
 
-- Re-derive momentarius offsets for iOS 27 A13 kernels.
+- Re-derive momentarius offsets for iOS 27 A13 kernels. **Adapter implemented; offsets unverified.**
 - Validate on hardware; document results honestly.
 
 ## Phase 3 — Base framework port
 
 - Integrate Terminus primitive into Dopamine's jailbreak flow behind a
-  target selector.
+  target selector. **Adapter ready; wiring pending.**
 - Update bootstrap/package paths for iOS 27.
 - Re-validate hooks and snapshot redirection.
 
